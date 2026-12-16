@@ -36,6 +36,7 @@
       <a href="#honors">المناصب والأوسمة</a>
       <a href="#parliament">العمل البرلماني</a>
       <a href="#photos">الصور</a>
+      <a href="#archive">الأرشيف</a>
       <a href="#words">كلمات</a>
       <a href="#dua">دعاء</a>
     </nav>
@@ -125,6 +126,27 @@
     </div>
   </section>
 
+  <section class="sec" id="archive">
+    <div class="wrap">
+      <div class="sec__head">
+        <span class="sec__rule" aria-hidden="true"></span>
+        <h2 class="sec__title">الأرشيف المرئي والصحفي</h2>
+        <p class="sec__lead" id="arch-lead"></p>
+      </div>
+      <div class="arch">
+        <div class="arch__tabs" role="tablist" aria-label="نوع الأرشيف">
+          <button class="arch__tab is-on" id="tab-videos" data-tab="videos" role="tab" aria-selected="true">الفيديوهات (<span id="cnt-videos"></span>)</button>
+          <button class="arch__tab" id="tab-press" data-tab="press" role="tab" aria-selected="false">الأرشيف الصحفي (<span id="cnt-press"></span>)</button>
+        </div>
+        <div class="arch__preview" id="arch-preview"></div>
+        <p class="arch__note">المعروض هنا عيّنة مختارة. القائمة الكاملة في الأرشيف.</p>
+        <div class="arch__actions">
+          <button class="arch__open" id="arch-open" type="button">تصفح الأرشيف الكامل</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="words">
     <div class="wrap">
       <div class="sec__head">
@@ -155,11 +177,34 @@
   </div>
 </footer>
 
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer__bar">
+      <h2 class="drawer__title" id="drawer-title">الأرشيف الكامل</h2>
+      <div class="drawer__tabs" role="tablist" aria-label="نوع الأرشيف">
+        <button class="drawer__tab is-on" data-tab="videos" role="tab" aria-selected="true">الفيديوهات (<span id="dcnt-videos"></span>)</button>
+        <button class="drawer__tab" data-tab="press" role="tab" aria-selected="false">الصحافة (<span id="dcnt-press"></span>)</button>
+      </div>
+      <input class="drawer__search" id="arch-search" type="search" placeholder="ابحث بالعنوان أو السنة أو الجهة" aria-label="بحث في الأرشيف">
+      <button class="drawer__close" id="arch-close" type="button" aria-label="إغلاق">×</button>
+    </div>
+    <div class="drawer__filters" id="arch-filters"></div>
+    <div class="drawer__body" id="arch-list"></div>
+    <div class="drawer__foot">
+      <button class="drawer__load" id="arch-load" type="button">عرض ١٢ مادة أخرى</button>
+      <span class="drawer__counter" id="arch-counter"></span>
+    </div>
+  </div>
+</div>
+
 <noscript>
   <div class="wrap"><p class="noscript">هذه الصفحة تحتاج تشغيل الجافاسكربت لعرض محتواها.</p></div>
 </noscript>
 
+<script src="archive-data.js"></script>
 <script src="content.js"></script>
 <script src="render.js"></script>
+<script src="archive.js"></script>
 </body>
 </html>
