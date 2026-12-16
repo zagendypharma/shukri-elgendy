@@ -49,10 +49,26 @@
 
   /* ---------- عناصر ---------- */
 
+  function ytId(u) {
+    var m = String(u || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
   function videoCard(v) {
     var a = el('a', 'vcard');
     a.href = v.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     var th = el('div', 'vcard__thumb');
+    var id = ytId(v.u);
+    if (id) {
+      var img = document.createElement('img');
+      img.className = 'vcard__img';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+      img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      img.addEventListener('error', function () { img.remove(); });
+      th.appendChild(img);
+    }
     th.appendChild(el('span', 'vcard__play', '▶'));
     th.appendChild(el('span', 'vcard__year', yearOf(v.d)));
     a.appendChild(th);

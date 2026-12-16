@@ -1045,3 +1045,15 @@ body.no-scroll { overflow: hidden; }
   .drawer__bar { gap: 8px; }
   .drawer__search { order: 3; flex-basis: 100%; }
 }
+
+.vcard__thumb .vcard__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.vcard__thumb .vcard__play { position: relative; z-index: 2; background: rgba(253, 252, 249, 0.82); }
+.vcard__thumb .vcard__year { z-index: 2; }
