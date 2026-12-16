@@ -26,6 +26,7 @@
     return { y: p[0] || '', m: +p[1] || 0, d: +p[2] || 0 };
   }
   function yearOf(iso) { return ar(parts(iso).y); }
+  function yearNum(iso) { return +parts(iso).y; }
   function dateAr(iso) {
     var p = parts(iso);
     if (!p.m) return ar(p.y);
@@ -72,7 +73,7 @@
     th.appendChild(el('span', 'vcard__play', '▶'));
     th.appendChild(el('span', 'vcard__year', yearOf(v.d)));
     a.appendChild(th);
-    a.appendChild(el('p', 'vcard__title', v.t));
+    a.appendChild(el('p', 'vcard__title', ar(v.t)));
     a.appendChild(el('p', 'vcard__meta', yearOf(v.d) + ' • ' + (THEMES[v.th] || THEMES.media)));
     return a;
   }
@@ -80,7 +81,7 @@
   function pressRow(p) {
     var a = el('a', 'prow');
     a.href = p.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.appendChild(el('span', 'prow__title', p.t));
+    a.appendChild(el('span', 'prow__title', ar(p.t)));
     a.appendChild(el('span', 'prow__meta', p.o + ' • ' + dateAr(p.d) + (p.ap ? ' تقريبًا' : '')));
     a.appendChild(el('span', 'prow__go', '↗'));
     return a;
@@ -132,7 +133,7 @@
   var search = document.getElementById('arch-search');
   var counter = document.getElementById('arch-counter');
   var loadBtn = document.getElementById('arch-load');
-  var state = { tab: 'videos', q: '', chip: 'all', shown: PAGE, ret: 0 };
+  var state = { tab: 'videos', q: '', chip: 'all', from: '', to: '', shown: PAGE, ret: 0 };
 
   function norm(s) { return String(s || '').toLowerCase(); }
 
@@ -140,6 +141,7 @@
     var q = norm(state.q);
     if (state.tab === 'press') {
       return press.filter(function (p) {
+        if (state.from && (yearNum(p.d) < +state.from || yearNum(p.d) > +state.to)) return false;
         if (state.chip !== 'all' && yearOf(p.d) !== state.chip) return false;
         if (!q) return true;
         return norm(p.t).indexOf(q) > -1 || norm(p.o).indexOf(q) > -1 ||
@@ -147,6 +149,7 @@
       });
     }
     return videos.filter(function (v) {
+      if (state.from && (yearNum(v.d) < +state.from || yearNum(v.d) > +state.to)) return false;
       if (state.chip !== 'all' && v.th !== state.chip) return false;
       if (!q) return true;
       return norm(v.t).indexOf(q) > -1 || norm(yearOf(v.d)).indexOf(q) > -1 ||
@@ -156,6 +159,13 @@
 
   function renderFilters() {
     filters.textContent = '';
+    if (state.from) {
+      var lbl = state.from === state.to ? ar(state.from) : (ar(state.from) + '–' + ar(state.to));
+      var yc = el('button', 'chip is-on', 'المرحلة: ' + lbl + ' ×');
+      yc.type = 'button';
+      yc.setAttribute('data-chip', '__year');
+      filters.appendChild(yc);
+    }
     var all = el('button', 'chip', 'الكل');
     all.type = 'button'; all.setAttribute('data-chip', 'all');
     filters.appendChild(all);
@@ -176,7 +186,9 @@
       if (b.getAttribute('data-chip') === state.chip) b.classList.add('is-on');
       else b.classList.remove('is-on');
       b.addEventListener('click', function () {
-        state.chip = b.getAttribute('data-chip');
+        var c = b.getAttribute('data-chip');
+        if (c === '__year') { state.from = ''; state.to = ''; state.shown = PAGE; renderFilters(); renderList(); return; }
+        state.chip = c;
         state.shown = PAGE;
         renderFilters(); renderList();
       });
@@ -226,6 +238,8 @@
   function openDrawer(opts) {
     opts = opts || {};
     state.ret = window.scrollY || window.pageYOffset || 0;
+    state.from = opts.from || '';
+    state.to = opts.to || opts.from || '';
     drawer.hidden = false;
     document.body.classList.add('no-scroll');
     setTab(opts.tab || previewTab);
@@ -256,5 +270,48 @@
   });
   loadBtn.addEventListener('click', function () { state.shown += PAGE; renderList(); });
 
-  window.openArchive = openDrawer; /* لروابط محطات المسيرة في المرحلة الثانية */
+  /* ---------- روابط محطات المسيرة ---------- */
+
+  function yearDigits(txt) {
+    var western = String(txt || '').replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+    var m = western.match(/(1[89]\d{2}|20\d{2})/g);
+    return m || [];
+  }
+
+  function countFor(from, to) {
+    var v = 0, p = 0;
+    videos.forEach(function (x) { if (yearNum(x.d) >= from && yearNum(x.d) <= to) v++; });
+    press.forEach(function (x) { if (yearNum(x.d) >= from && yearNum(x.d) <= to) p++; });
+    return { v: v, p: p, n: v + p };
+  }
+
+  function addStationLinks() {
+    var rows = document.querySelectorAll('#career-body .tl__item, #parliament-body .tl__item');
+    Array.prototype.forEach.call(rows, function (row) {
+      if (row.querySelector('.tl__arch')) return;
+      var yrEl = row.querySelector('.tl__year');
+      if (!yrEl) return;
+      var ys = yearDigits(yrEl.textContent);
+      if (!ys.length) return;
+      var from = +ys[0], to = ys.length > 1 ? +ys[ys.length - 1] : +ys[0];
+      if (from < 2015) return;
+      if (to < from) to = from;
+      var c = countFor(from, to);
+      if (!c.n) return;
+      var b = el('button', 'tl__arch', 'مواد موثقة من هذه المرحلة (' + ar(c.n) + ') ←');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        var top = row.getBoundingClientRect().top + window.scrollY;
+        openDrawer({ from: String(from), to: String(to), tab: c.v ? 'videos' : 'press' });
+        state.ret = top - 80;
+      });
+      row.appendChild(b);
+    });
+  }
+
+  addStationLinks();
+
+  window.openArchive = openDrawer;
 })();

@@ -1057,3 +1057,17 @@ body.no-scroll { overflow: hidden; }
 
 .vcard__thumb .vcard__play { position: relative; z-index: 2; background: rgba(253, 252, 249, 0.82); }
 .vcard__thumb .vcard__year { z-index: 2; }
+
+.tl__arch {
+  font: inherit;
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(164, 133, 91, 0.35);
+}
+
+.tl__arch:hover { color: var(--green); border-bottom-color: var(--green-soft); }
